@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Premium Pro</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #0B0F19;
+            --bg-card: #161B26;
+            --primary: #6366F1;
+            --primary-gradient: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);
+            --income: #10B981;
+            --expense: #EF4444;
+            --text-white: #FFFFFF;
+            --text-muted: #9CA3AF;
+            --border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex; justify-content: center; align-items: center; font-weight: 700;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        .welcome-text p { font-size: 0.8rem; color: var(--text-muted); }
+        .welcome-text h2 { font-size: 1.1rem; font-weight: 700; }
+
+        /* CARD DE SALDO */
+        .balance-card {
+            background: var(--primary-gradient);
+            border-radius: 24px; padding: 24px; margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+        .balance-label { font-size: 0.85rem; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
+        .main-balance { font-size: 2.2rem; font-weight: 800; margin-bottom: 16px; }
+        .stats-row { display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 14px; }
+        .stat-box { display: flex; align-items: center; gap: 8px; }
+        .stat-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; justify-content: center; align-items: center; }
+        .stat-info p { font-size: 0.75rem; color: rgba(255,255,255,0.7); }
+        .stat-info h4 { font-size: 0.95rem; font-weight: 700; }
+
+        /* NOVA SEÇÃO: PROGRESSO DE METAS (BUDGET) */
+        .budget-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px; margin-bottom: 24px;
+        }
+        .budget-header { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px; }
+        .budget-bar-bg { width: 100%; height: 8px; background-color: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+        .budget-bar-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.4s, background-color 0.3s; }
+
+        /* FORMULÁRIO */
+        .form-card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 24px; }
+        .form-title { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+        .type-selector { display: flex; gap: 12px; margin-bottom: 14px; }
+        .type-btn { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0,0,0,0.1); color: var(--text-muted); cursor: pointer; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .type-btn.active[data-type="entrada"] { background-color: rgba(16, 185, 129, 0.12); border-color: var(--income); color: var(--income); }
+        .type-btn.active[data-type="saida"] { background-color: rgba(239, 68, 68, 0.12); border-color: var(--expense); color: var(--expense); }
+        
+        .row-inputs { display: flex; gap: 12px; margin-bottom: 14px; }
+        .input-group { flex: 1; display: flex; flex-direction: column; }
+        .input-group label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; }
+        .input-group input, .input-group select { width: 100%; background-color: rgba(0,0,0,0.2); border: 1px solid var(--border); padding: 12px; border-radius: 12px; color: var(--text-white); font-size: 0.9rem; outline: none; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
+        .submit-btn { width: 100%; background: var(--primary-gradient); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2); }
+
+        /* EXTRATO E FILTROS */
+        .extrato-section { flex: 1; display: flex; flex-direction: column; }
+        .extrato-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .extrato-header h3 { font-size: 1.05rem; font-weight: 700; }
+        .clear-btn { background: none; border: none; color: var(--text-muted); font-size: 0.8rem; cursor: pointer; }
+        
+        /* Barra de Filtros */
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+        .filter-chip { background-color: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; font-weight: 500; }
+        .filter-chip.active { background-color: var(--primary); color: white; border-color: var(--primary); }
+
+        /* LISTA DE TRANSAÇÕES */
+        .transaction-list { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+        .transaction-list::-webkit-scrollbar { width: 4px; }
+        .transaction-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .t-card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+        .t-info { display: flex; align-items: center; gap: 12px; }
+        .t-icon-box { width: 40px; height: 40px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+        
+        /* Cores de Categorias Dinâmicas */
+        .cat-receita { background-color: rgba(16, 185, 129, 0.1); color: var(--income); }
+        .cat-alimentacao { background-color: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+        .cat-transporte { background-color: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+        .cat-moradia { background-color: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+        .cat-lazer { background-color: rgba(236, 72, 153, 0.1); color: #EC4899; }
+
+        .t-details h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; }
+        .t-details p { font-size: 0.75rem; color: var(--text-muted); }
+        .t-value { font-weight: 700; font-size: 0.95rem; }
+        .t-value.entrada { color: var(--income); }
+        .t-value.saida { color: var(--expense); }
+        .empty-state { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    
+    <header>
+        <div class="user-profile">
+            <div class="avatar">U</div>
+            <div class="welcome-text">
+                <p>Visão Geral</p>
+                <h2>Premium Wallet</h2>
+            </div>
+        </div>
+    </header>
+
+    <div class="balance-card">
+        <div class="balance-label">Saldo Atual</div>
+        <div class="main-balance" id="total-balance">R$ 0,00</div>
+        
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="stat-icon"><span class="material-icons-round" style="color: var(--income)">arrow_downward</span></div>
+                <div class="stat-info"><p>Entradas</p><h4 id="total-income">R$ 0,00</h4></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon"><span class="material-icons-round" style="color: var(--expense)">arrow_upward</span></div>
+                <div class="stat-info"><p>Saídas</p><h4 id="total-expense">R$ 0,00</h4></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="budget-card">
+        <div class="budget-header">
+            <span style="color: var(--text-muted); font-weight: 500;">Meta de Gastos Mensal</span>
+            <span id="budget-status" style="font-weight: 600;">0% usado</span>
+        </div>
+        <div class="budget-bar-bg">
+            <div class="budget-bar-fill" id="budget-bar"></div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="form-title">Adicionar Transação</div>
+        
+        <div class="type-selector">
+            <button class="type-btn active" data-type="saida" onclick="setType('saida')">
+                <span class="material-icons-round">remove_circle_outline</span> Saída
+            </button>
+            <button class="type-btn" data-type="entrada" onclick="setType('entrada')">
+                <span class="material-icons-round">add_circle_outline</span> Entrada
+            </button>
+        </div>
+
+        <div class="row-inputs">
+            <div class="input-group">
+                <label for="description">Descrição</label>
+                <input type="text" id="description" placeholder="Ex: Almoço, Pix...">
+            </div>
+            <div class="input-group">
+                <label for="category">Categoria</label>
+                <select id="category">
+                    <option value="alimentacao">Alimentação</option>
+                    <option value="transporte">Transporte</option>
+                    <option value="moradia">Moradia/Contas</option>
+                    <option value="lazer">Lazer/Compras</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="input-group" style="margin-bottom: 14px;">
+            <label for="amount">Valor (R$)</label>
+            <input type="number" step="0.01" id="amount" placeholder="0,00">
+        </div>
+
+        <button class="submit-btn" onclick="addTransaction()">Confirmar Lançamento</button>
+    </div>
+
+    <div class="extrato-section">
+        <div class="extrato-header">
+            <h3>Histórico de Transações</h3>
+            <button class="clear-btn" onclick="clearTransactions()">Limpar tudo</button>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-chip active" id="f-tudo" onclick="setFilter('tudo')">Tudo</button>
+            <button class="filter-chip" id="f-entrada" onclick="setFilter('entrada')">Entradas</button>
+            <button class="filter-chip" id="f-saida" onclick="setFilter('saida')">Saídas</button>
+        </div>
+
+        <div class="transaction-list" id="transaction-list"></div>
+    </div>
+
+</div>
+
+<script>
+    var currentType = 'saida';
+    var currentFilter = 'tudo';
+    var monthlyBudgetLimit = 1500.00; // Limite padrão de gastos simulado
+    var transactions = JSON.parse(localStorage.getItem('premium_pro_txs')) || [];
+
+    // Mapeamento visual de Categorias (Ícone e Classe CSS)
+    var categoryConfig = {
+        'receita': { icon: 'payments', class: 'cat-receita', label: 'Recebido' },
+        'alimentacao': { icon: 'restaurant', class: 'cat-alimentacao', label: 'Alimentação' },
+        'transporte': { icon: 'directions_car', class: 'cat-transporte', label: 'Transporte' },
+        'moradia': { icon: 'home', class: 'cat-moradia', label: 'Moradia' },
+        'lazer': { icon: 'local_play', class: 'cat-lazer', label: 'Lazer' }
+    };
+
+    function setType(type) {
+        currentType = type;
+        document.querySelectorAll('.type-btn').forEach(function(btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-type') === type);
+        });
+        
+        // Bloqueia/Altera categoria automaticamente se for entrada
+        var catSelect = document.getElementById('category');
+        if (type === 'entrada') {
+            catSelect.innerHTML = '<option value="receita">Faturamento / Salário</option>';
+        } else {
+            catSelect.innerHTML = '<option value="alimentacao">Alimentação</option>' +
+                                  '<option value="transporte">Transporte</option>' +
+                                  '<option value="moradia">Moradia/Contas</option>' +
+                                  '<option value="lazer">Lazer/Compras</option>';
+        }
+    }
+
+    function setFilter(filter) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-chip').forEach(function(chip) {
+            chip.classList.toggle('active', chip.id === 'f-' + filter);
+        });
+        renderTransactions();
+    }
+
+    function formatCurrency(value) {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function updateDashboard() {
+        var incomeTotal = 0;
+        var expenseTotal = 0;
+
+        for (var i = 0; i < transactions.length; i++) {
+            var val = parseFloat(transactions[i].amount);
+            if (transactions[i].type === 'entrada') {
+                incomeTotal += val;
+            } else {
+                expenseTotal += val;
+            }
+        }
+
+        var balanceTotal = incomeTotal - expenseTotal;
+
+        // Atualiza Valores Principais
+        document.getElementById('total-balance').textContent = formatCurrency(balanceTotal);
+        document.getElementById('total-income').textContent = formatCurrency(incomeTotal);
+        document.getElementById('total-expense').textContent = formatCurrency(expenseTotal);
+
+        // Atualiza a Barra de Progresso da Meta de Gastos (Budget)
+        var budgetPercentage = Math.min((expenseTotal / monthlyBudgetLimit) * 100, 100);
+        var barFill = document.getElementById('budget-bar');
+        barFill.style.width = budgetPercentage + '%';
+        document.getElementById('budget-status').textContent = budgetPercentage.toFixed(0) + '% de ' + formatCurrency(monthlyBudgetLimit);
+        
+        // Altera a cor do orçamento dinamicamente se passar de 85% do limite
+        if (budgetPercentage > 85) {
+            barFill.style.background = 'var(--expense)';
+        } else {
+            barFill.style.background = 'var(--primary)';
+        }
+
+        localStorage.setItem('premium_pro_txs', JSON.stringify(transactions));
+        renderTransactions();
+    }
+
+    function addTransaction() {
+        var descInput = document.getElementById('description');
+        var amountInput = document.getElementById('amount');
+        var catSelect = document.getElementById('category');
+
+        var desc = descInput.value.trim();
+        var amount = parseFloat(amountInput.value);
+        var cat = catSelect.value;
+
+        if (!desc || isNaN(amount) || amount <= 0) {
+            alert('Por favor, verifique os campos informados.');
+            return;
+        }
+
+        var newTx = {
+            id: new Date().getTime(),
+            description: desc,
+            amount: amount,
+            type: currentType,
+            category: cat,
+            date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+        };
+
+        transactions.unshift(newTx);
+        descInput.value = '';
+        amountInput.value = '';
+        updateDashboard();
+    }
+
+    function renderTransactions() {
+        var listContainer = document.getElementById('transaction-list');
+        
+        // Aplica o filtro de visualização antes de desenhar na tela
+        var filtered = transactions.filter(function(tx) {
+            if (currentFilter === 'tudo') return true;
+            return tx.type === currentFilter;
+        });
+
+        if (filtered.length === 0) {
+            listContainer.innerHTML = '<div class="empty-state">Nenhum registro encontrado nesta categoria.</div>';
+            return;
+        }
+
+        var listHtml = '';
+        for (var i = 0; i < filtered.length; i++) {
+            var tx = filtered[i];
+            var isIncome = tx.type === 'entrada';
+            var sign = isIncome ? '+' : '-';
+            var config = categoryConfig[tx.category] || { icon: 'local_atm', class: 'cat-lazer', label: 'Outros' };
+
+            listHtml += '<div class="t-card">' +
+                            '<div class="t-info">' +
+                                '<div class="t-icon-box ' + config.class + '">' +
+                                    '<span class="material-icons-round">' + config.icon + '</span>' +
+                                '</div>' +
+                                '<div class="t-details">' +
+                                    '<h4>' + tx.description + '</h4>' +
+                                    '<p>' + tx.date + ' • ' + config.label + '</p>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="t-value ' + tx.type + '">' +
+                                sign + ' ' + formatCurrency(tx.amount) +
+                            '</div>' +
+                        '</div>';
+        }
+
+        listContainer.innerHTML = listHtml;
+    }
+
+    function clearTransactions() {
+        if (confirm('Deseja limpar todos os registros salvos?')) {
+            transactions = [];
+            updateDashboard();
+        }
+    }
+
+    // Execução inicial
+    updateDashboard();
+</script>
+
+</body>
+</html>
